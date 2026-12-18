@@ -1,15 +1,22 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Ember & Ivory Hotel</title>
+
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
+
     <h1>EMBER & IVORY</h1>
+
     <h2>Welcome to Our Restaurant</h2>
+
     <p>Experience Premium Dining</p>
 
     <h3>Our Restaurant</h3>
@@ -22,130 +29,148 @@
     <p>Breakfast | Lunch | Dinner | Fast Food</p>
 
     <button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">
-    View Menu
-</button>
-<section id="menu">
+        View Menu
+    </button>
 
-    <h1>OUR FOOD MENU</h1>
+    <section id="menu">
 
-    <h2>🍕 PIZZA</h2>
+        <h1>OUR FOOD MENU</h1>
 
-<p>Margherita Pizza - ₹199</p>
-<button onclick="addToCart('Margherita Pizza',199)">Add to Cart</button>
+        <h2>🍕 PIZZA</h2>
 
-<p>Cheese Pizza - ₹249</p>
-<button onclick="addToCart('Cheese Pizza',249)">Add to Cart</button>
+        <p>Margherita Pizza - ₹199</p>
+        <button onclick="addToCart('Margherita Pizza',199)">Add to Cart</button>
 
-    <p>Veg Burger - ₹99</p>
-<button onclick="addToCart('Veg Burger',99)">Add to Cart</button>
+        <p>Cheese Pizza - ₹249</p>
+        <button onclick="addToCart('Cheese Pizza',249)">Add to Cart</button>
 
-<p>Cheese Burger - ₹149</p>
-<button onclick="addToCart('Cheese Burger',149)">Add to Cart</button>
+        <h2>🍔 BURGER</h2>
 
-   <p>Cold Coffee - ₹99</p>
-<button onclick="addToCart('Cold Coffee',99)">Add to Cart</button>
+        <p>Veg Burger - ₹99</p>
+        <button onclick="addToCart('Veg Burger',99)">Add to Cart</button>
 
-<p>Fresh Lime Soda - ₹79</p>
-<button onclick="addToCart('Fresh Lime Soda',79)">Add to Cart</button>
+        <p>Cheese Burger - ₹149</p>
+        <button onclick="addToCart('Cheese Burger',149)">Add to Cart</button>
 
-</section>
-    <h2>🛒 YOUR CART</h2>
+        <h2>🥤 DRINKS</h2>
 
-<div id="cart">
-    <p>Your cart is empty</p>
-</div>
+        <p>Cold Coffee - ₹99</p>
+        <button onclick="addToCart('Cold Coffee',99)">Add to Cart</button>
 
-<h3 id="total">Total: ₹0</h3>
+        <p>Fresh Lime Soda - ₹79</p>
+        <button onclick="addToCart('Fresh Lime Soda',79)">Add to Cart</button>
 
-<button onclick="checkout()">Checkout</button>
-    
+    </section>
+
+    <section id="shopping-cart">
+
+        <h2>🛒 YOUR CART</h2>
+
+        <div id="cart">
+            <p>Your cart is empty</p>
+        </div>
+
+        <h3 id="total">Total: ₹0</h3>
+
+        <button onclick="checkout()">Checkout</button>
+
+    </section>
+
     <footer>
         <p>© 2026 Ember & Ivory Hotel</p>
     </footer>
+
     <script>
 
-let cart = [];
-    
-    alert("Add to Cart is Working!");
+        let cart = [];
 
-    let item = cart.find(product => product.name === name);
+        // ADD ITEM TO CART
+        function addToCart(name, price) {
 
-    if (item) {
-        item.quantity++;
-    } else {
-        cart.push({
-            name: name,
-            price: price,
-            quantity: 1
-        });
-    }
+            let item = cart.find(product => product.name === name);
 
-    updateCart();
-}
+            if (item) {
+                item.quantity++;
+            } else {
+                cart.push({
+                    name: name,
+                    price: price,
+                    quantity: 1
+                });
+            }
 
-function updateCart() {
+            updateCart();
+        }
 
-    let cartDiv = document.getElementById("cart");
-    let total = 0;
+        // UPDATE CART
+        function updateCart() {
 
-    cartDiv.innerHTML = "";
+            let cartDiv = document.getElementById("cart");
+            let total = 0;
 
-    if (cart.length === 0) {
-        cartDiv.innerHTML = "<p>Your cart is empty</p>";
-    }
+            cartDiv.innerHTML = "";
 
-    cart.forEach((item, index) => {
+            if (cart.length === 0) {
+                cartDiv.innerHTML = "<p>Your cart is empty</p>";
+            }
 
-        total += item.price * item.quantity;
+            cart.forEach((item, index) => {
 
-        cartDiv.innerHTML += `
-            <div>
-                <p>${item.name} - ₹${item.price}</p>
+                total += item.price * item.quantity;
 
-                <button onclick="changeQty(${index}, -1)">-</button>
+                cartDiv.innerHTML += `
+                    <div>
+                        <p>${item.name} - ₹${item.price}</p>
 
-                ${item.quantity}
+                        <button onclick="changeQty(${index}, -1)">-</button>
 
-                <button onclick="changeQty(${index}, 1)">+</button>
+                        ${item.quantity}
 
-                <button onclick="removeItem(${index})">Remove</button>
-            </div>
-        `;
-    });
+                        <button onclick="changeQty(${index}, 1)">+</button>
 
-    document.getElementById("total").innerHTML =
-        "Total: ₹" + total;
-}
+                        <button onclick="removeItem(${index})">Remove</button>
+                    </div>
+                `;
+            });
 
-function changeQty(index, amount) {
+            document.getElementById("total").innerHTML =
+                "Total: ₹" + total;
+        }
 
-    cart[index].quantity += amount;
+        // CHANGE QUANTITY
+        function changeQty(index, amount) {
 
-    if (cart[index].quantity <= 0) {
-        cart.splice(index, 1);
-    }
+            cart[index].quantity += amount;
 
-    updateCart();
-}
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
 
-function removeItem(index) {
+            updateCart();
+        }
 
-    cart.splice(index, 1);
+        // REMOVE ITEM
+        function removeItem(index) {
 
-    updateCart();
-}
+            cart.splice(index, 1);
 
-function checkout() {
+            updateCart();
+        }
 
-    if (cart.length === 0) {
-        alert("Your cart is empty!");
-        return;
-    }
+        // CHECKOUT
+        function checkout() {
 
-    alert("Cart ready! Total: " +
-        document.getElementById("total").innerText);
-}
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
 
-</script>
+            alert("Your cart is ready! " +
+                document.getElementById("total").innerText);
+        }
+
+    </script>
+
 </body>
 </html>
+```
