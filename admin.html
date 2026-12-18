@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin / Kitchen Dashboard - Ember & Ivory</title>
+
+    <!-- SUPABASE JS CLIENT -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        body {
+            background-color: #0d0d0d;
+            color: #f5f5f5;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #d4af37;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            gap: 10px;
+        }
+
+        h1 {
+            color: #d4af37;
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        select, button {
+            background-color: #1a1a1a;
+            color: #f5f5f5;
+            border: 1px solid #d4af37;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: #d4af37;
+            color: #0d0d0d;
+            font-weight: bold;
+        }
+
+        #orders-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .order-card {
+            background-color: #161616;
+            border: 1px solid #333;
+            border-left: 5px solid #d4af37;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .order-id {
+            color: #d4af37;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            background-color: #262626;
+            color: #d4af37;
+            border: 1px solid #d4af37;
+        }
+
+        .items-list {
+            background-color: #101010;
+            padding: 10px;
+            border-radius: 6px;
+            margin: 12px 0;
+        }
+
+        .items-list ul {
+            margin: 6px 0 0 0;
+            padding-left: 18px;
+        }
+
+        .status-row {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .empty-msg {
+            color: #bbbbbb;
+            font-size: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div>
+            <h1>EMBER & IVORY — KITCHEN & ADMIN</h1>
+            <small style="color: #cccccc;">Live Orders & Status Management</small>
+        </div>
+
+        <div class="controls">
+            <select id="statusFilter" onchange="loadOrders()">
+                <option value="ALL">All Statuses</option>
+                <option value="Received">Received</option>
+                <option value="Preparing">Preparing</option>
+                <option value="Ready">Ready</option>
+                <option value="Completed">Completed</option>
+            </select>
+
+            <button onclick="loadOrders()">🔄 Refresh Orders</button>
+        </div>
+    </header>
+
+    <div id="orders-container">
+        <p class="empty-msg">Loading orders...</p>
+    </div>
+
+    <script>
+        const SUPABASE_URL = "https://uhgtbhhhamxrnrzbtgds.supabase.co";
+        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IIwZVd26HbEpYAmJu5ZwRw_yCvyUwtn";
+
+        const supabaseClient = supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY
+        );
+
+        const STATUS_OPTIONS = ["Received", "Preparing", "Ready", "Completed"];
+
+        async function loadOrders() {
+            const container = document.getElementById("orders-container");
+            const filterValue = document.getElementById("statusFilter").value;
+
+            container.innerHTML = '<p class="empty-msg">Loading orders...</p>';
+
+            let query = supabaseClient
+                .from("orders")
+                .select("*")
+                .order("id", { ascending: false });
+
+            if (filterValue !== "ALL") {
+                query = query.eq("order_status", filterValue);
+            }
+
+            const { data: orders, error: ordersError } = await query;
+
+            if (ordersError) {
+                console.error("Error loading orders:", ordersError);
+                container.innerHTML = '<p class="empty-msg">Orders load karva ma error aavi chhe. Console check karo.</p>';
+                return;
+            }
+
+            if (!orders || orders.length === 0) {
+                container.innerHTML = '<p class="empty-msg">Koi order madya nathi.</p>';
+                return;
+            }
+
+            const orderIds = orders.map(o => o.id);
+
+            const { data: orderItems, error: itemsError } = await supabaseClient
+                .from("order_items")
+                .select("*")
+                .in("order_id", orderIds);
+
+            if (itemsError) {
+                console.error("Error loading order items:", itemsError);
+                container.innerHTML = '<p class="empty-msg">Order items load karva ma error aavi chhe. Console check karo.</p>';
+                return;
+            }
+
+            const itemsByOrder = {};
+            (orderItems || []).forEach(item => {
+                if (!itemsByOrder[item.order_id]) {
+                    itemsByOrder[item.order_id] = [];
+                }
+                itemsByOrder[item.order_id].push(item);
+            });
+
+            renderOrders(orders, itemsByOrder);
+        }
+
+        function renderOrders(orders, itemsByOrder) {
+            const container = document.getElementById("orders-container");
+            container.innerHTML = "";
+
+            orders.forEach(order => {
+                const card = document.createElement("div");
+                card.className = "order-card";
+
+                const currentStatus = order.order_status || "Received";
+                const items = itemsByOrder[order.id] || [];
+
+                const optionsHtml = STATUS_OPTIONS.map(st => {
+                    const selected = st === currentStatus ? "selected" : "";
+                    return `<option value="${st}" ${selected}>${st}</option>`;
+                }).join("");
+
+                const itemsHtml = items.length > 0
+                    ? `<ul>${items.map(i => `<li>${i.item_name} × ${i.quantity} (₹${i.price})</li>`).join("")}</ul>`
+                    : `<p style="margin:6px 0 0 0; color:#999;">No items found</p>`;
+
+                card.innerHTML = `
+                    <div class="order-header">
+                        <span class="order-id">Order #${order.id}</span>
+                        <span class="status-badge">${currentStatus}</span>
+                    </div>
+                    <div><strong>Table:</strong> ${order.table_number}</div>
+                    <div><strong>Total:</strong> ₹${order.total_amount}</div>
+                    <div><strong>Payment:</strong> ${order.payment_status || "Pending"}</div>
+
+                    <div class="items-list">
+                        <strong>Items:</strong>
+                        ${itemsHtml}
+                    </div>
+
+                    <div class="status-row">
+                        <label for="status-${order.id}"><strong>Status:</strong></label>
+                        <select id="status-${order.id}" onchange="updateOrderStatus(${order.id}, this.value)">
+                            ${optionsHtml}
+                        </select>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        async function updateOrderStatus(orderId, newStatus) {
+            const { error } = await supabaseClient
+                .from("orders")
+                .update({ order_status: newStatus })
+                .eq("id", orderId);
+
+            if (error) {
+                console.error("Status update error:", error);
+                alert("Status update karva ma error aavi chhe. Console check karo.");
+                loadOrders();
+                return;
+            }
+
+            loadOrders();
+        }
+
+        loadOrders();
+    </script>
+
+</body>
+
+</html>
