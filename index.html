@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 
@@ -12,24 +13,31 @@
 
 <body>
 
-    <h1>EMBER & IVORY</h1>
+    <!-- HOME PAGE -->
 
-    <h2>Welcome to Our Restaurant</h2>
+    <header>
+        <h1>EMBER & IVORY</h1>
+        <h2>Welcome to Our Restaurant</h2>
+        <p>Experience Premium Dining</p>
+    </header>
 
-    <p>Experience Premium Dining</p>
+    <section>
+        <h3>Our Restaurant</h3>
+        <p>Enjoy delicious food with a premium dining experience.</p>
 
-    <h3>Our Restaurant</h3>
-    <p>Enjoy delicious food with a premium dining experience.</p>
+        <h3>Our Services</h3>
+        <p>QR Code Ordering | Online Payment | Live Order Tracking</p>
 
-    <h3>Our Services</h3>
-    <p>QR Code Ordering | Online Payment | Live Order Tracking</p>
+        <h3>Explore Our Menu</h3>
+        <p>Breakfast | Lunch | Dinner | Fast Food</p>
 
-    <h3>Explore Our Menu</h3>
-    <p>Breakfast | Lunch | Dinner | Fast Food</p>
+        <button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">
+            View Menu
+        </button>
+    </section>
 
-    <button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">
-        View Menu
-    </button>
+
+    <!-- FOOD MENU -->
 
     <section id="menu">
 
@@ -43,6 +51,7 @@
         <p>Cheese Pizza - ₹249</p>
         <button onclick="addToCart('Cheese Pizza',249)">Add to Cart</button>
 
+
         <h2>🍔 BURGER</h2>
 
         <p>Veg Burger - ₹99</p>
@@ -50,6 +59,7 @@
 
         <p>Cheese Burger - ₹149</p>
         <button onclick="addToCart('Cheese Burger',149)">Add to Cart</button>
+
 
         <h2>🥤 DRINKS</h2>
 
@@ -60,18 +70,26 @@
         <button onclick="addToCart('Fresh Lime Soda',79)">Add to Cart</button>
 
     </section>
-    
-<section id="table-selection">
 
-    <h2>🍽️ SELECT YOUR TABLE</h2>
 
-    <select id="tableNumber">
-        <option value="">Select Your Table</option>
-    </select>
+    <!-- TABLE SELECTION -->
 
-    <p id="selectedTable">No Table Selected</p>
+    <section id="table-selection">
 
-</section>
+        <h2>🍽️ SELECT YOUR TABLE</h2>
+
+        <select id="tableNumber">
+
+            <option value="">-- Choose Table --</option>
+
+        </select>
+
+        <p id="selectedTable">No Table Selected</p>
+
+    </section>
+
+
+    <!-- SHOPPING CART -->
 
     <section id="shopping-cart">
 
@@ -87,67 +105,95 @@
 
     </section>
 
+
+    <!-- FOOTER -->
+
     <footer>
         <p>© 2026 Ember & Ivory Hotel</p>
     </footer>
 
+
+    <!-- JAVASCRIPT -->
+
     <script>
-        
+
         let cart = [];
+
+
         // CREATE 30 TABLES
 
-let tableDropdown = document.getElementById("tableNumber");
+        let tableDropdown = document.getElementById("tableNumber");
 
-for (let i = 1; i <= 30; i++) {
+        for (let i = 1; i <= 30; i++) {
 
-    let option = document.createElement("option");
+            let option = document.createElement("option");
 
-    option.value = i;
-    option.textContent = "Table " + i;
+            option.value = i;
+            option.textContent = "Table " + i;
 
-    tableDropdown.appendChild(option);
-}
+            tableDropdown.appendChild(option);
 
-// SELECT TABLE
+        }
 
-tableDropdown.addEventListener("change", function() {
 
-    document.getElementById("selectedTable").innerText =
-        "Selected Table: " + this.value;
+        // SELECT TABLE
 
-});
+        tableDropdown.addEventListener("change", function() {
 
-        console.log("JavaScript Started");
-console.log(typeof addToCart);
+            if (this.value === "") {
+
+                document.getElementById("selectedTable").innerText =
+                    "No Table Selected";
+
+            } else {
+
+                document.getElementById("selectedTable").innerText =
+                    "Selected Table: " + this.value;
+
+            }
+
+        });
+
 
         // ADD ITEM TO CART
+
         function addToCart(name, price) {
 
             let item = cart.find(product => product.name === name);
 
             if (item) {
+
                 item.quantity++;
+
             } else {
+
                 cart.push({
                     name: name,
                     price: price,
                     quantity: 1
                 });
+
             }
 
             updateCart();
+
         }
 
+
         // UPDATE CART
+
         function updateCart() {
 
             let cartDiv = document.getElementById("cart");
+
             let total = 0;
 
             cartDiv.innerHTML = "";
 
             if (cart.length === 0) {
+
                 cartDiv.innerHTML = "<p>Your cart is empty</p>";
+
             }
 
             cart.forEach((item, index) => {
@@ -155,7 +201,9 @@ console.log(typeof addToCart);
                 total += item.price * item.quantity;
 
                 cartDiv.innerHTML += `
+
                     <div>
+
                         <p>${item.name} - ₹${item.price}</p>
 
                         <button onclick="changeQty(${index}, -1)">-</button>
@@ -165,60 +213,95 @@ console.log(typeof addToCart);
                         <button onclick="changeQty(${index}, 1)">+</button>
 
                         <button onclick="removeItem(${index})">Remove</button>
+
                     </div>
+
                 `;
+
             });
 
             document.getElementById("total").innerHTML =
                 "Total: ₹" + total;
+
         }
 
+
         // CHANGE QUANTITY
+
         function changeQty(index, amount) {
 
             cart[index].quantity += amount;
 
             if (cart[index].quantity <= 0) {
+
                 cart.splice(index, 1);
+
             }
 
             updateCart();
+
         }
 
+
         // REMOVE ITEM
+
         function removeItem(index) {
 
             cart.splice(index, 1);
 
             updateCart();
+
         }
 
+
         // CHECKOUT
+
         function checkout() {
 
-    let table = document.getElementById("tableNumber").value;
+            let table = document.getElementById("tableNumber").value;
 
-    if (table === "") {
-        alert("Please Select Your Table!");
-        return;
-    }
+            if (table === "") {
 
-    if (cart.length === 0) {
-        alert("Your Cart is Empty!");
-        return;
-    }
+                alert("Please Select Your Table!");
 
-    let total = document.getElementById("total").innerText;
+                return;
 
-    alert(
-        "Order Details\n" +
-        "Table Number: " + table + "\n" +
-        total
-    );
-}
+            }
+
+            if (cart.length === 0) {
+
+                alert("Your Cart is Empty!");
+
+                return;
+
+            }
+
+            let total = document.getElementById("total").innerText;
+
+            let orderDetails = "ORDER CONFIRMED!\n\n";
+
+            orderDetails += "Restaurant: Ember & Ivory\n";
+
+            orderDetails += "Table Number: " + table + "\n";
+
+            orderDetails += total + "\n\n";
+
+            orderDetails += "Your Items:\n";
+
+            cart.forEach(item => {
+
+                orderDetails +=
+                    item.name + " x " + item.quantity + "\n";
+
+            });
+
+            alert(orderDetails);
+
+        }
 
     </script>
 
 </body>
-</html>
 
+</html>
+```
