@@ -207,14 +207,27 @@ console.log(typeof addToCart);
         // CHECKOUT
         function checkout() {
 
-            if (cart.length === 0) {
-                alert("Your cart is empty!");
-                return;
-            }
+    let table = document.getElementById("tableNumber").value;
 
-            alert("Your cart is ready! " +
-                document.getElementById("total").innerText);
-        }
+    if (table === "") {
+        alert("Please Select Your Table!");
+        return;
+    }
+
+    if (cart.length === 0) {
+        alert("Your Cart is Empty!");
+        return;
+    }
+
+    let total = document.getElementById("total").innerText;
+
+    alert(
+        "Order Details\n" +
+        "Table Number: " + table + "\n" +
+        total
+    );
+
+}
 
     </script>
 
