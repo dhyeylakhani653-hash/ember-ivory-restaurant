@@ -61,6 +61,19 @@
         <button onclick="addToCart('Fresh Lime Soda',79)">Add to Cart</button>
 
     </section>
+    ```html
+<section id="table-selection">
+
+    <h2>🍽️ SELECT YOUR TABLE</h2>
+
+    <select id="tableNumber">
+        <option value="">Select Your Table</option>
+    </select>
+
+    <p id="selectedTable">No Table Selected</p>
+
+</section>
+```
 
     <section id="shopping-cart">
 
@@ -83,6 +96,28 @@
     <script>
         
         let cart = [];
+        // CREATE 30 TABLES
+
+let tableDropdown = document.getElementById("tableNumber");
+
+for (let i = 1; i <= 30; i++) {
+
+    let option = document.createElement("option");
+
+    option.value = i;
+    option.textContent = "Table " + i;
+
+    tableDropdown.appendChild(option);
+}
+
+// SELECT TABLE
+
+tableDropdown.addEventListener("change", function() {
+
+    document.getElementById("selectedTable").innerText =
+        "Selected Table: " + this.value;
+
+});
 
         console.log("JavaScript Started");
 console.log(typeof addToCart);
