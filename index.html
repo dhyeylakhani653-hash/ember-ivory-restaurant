@@ -1,4 +1,4 @@
-mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
@@ -39,7 +39,7 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
     </section>
 
 
-    <!-- FOOD MENU (DYNAMIC FROM SUPABASE) -->
+    <!-- FOOD MENU -->
 
     <section id="menu">
 
@@ -59,9 +59,7 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
         <h2>🍽️ SELECT YOUR TABLE</h2>
 
         <select id="tableNumber">
-
             <option value="">-- Choose Table --</option>
-
         </select>
 
         <p id="selectedTable">No Table Selected</p>
@@ -81,7 +79,9 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
 
         <h3 id="total">Total: ₹0</h3>
 
-        <button onclick="checkout()">Checkout</button>
+        <button id="checkoutButton" onclick="checkout()">
+            Checkout
+        </button>
 
     </section>
 
@@ -98,7 +98,9 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
     <script>
 
         // 1. INITIALIZE SUPABASE
+
         const SUPABASE_URL = "https://uhgtbhhhamxrnrzbtgds.supabase.co";
+
         const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IIwZVd26HbEpYAmJu5ZwRw_yCvyUwtn";
 
         const supabaseClient = supabase.createClient(
@@ -112,6 +114,7 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
 
 
         // 2. LOAD MENU FROM SUPABASE
+
         async function loadMenu() {
 
             const menuContainer = document.getElementById("menu-list");
@@ -123,55 +126,89 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
                 .order("id", { ascending: true });
 
             if (error) {
+
                 console.error("Error loading menu:", error);
-                menuContainer.innerHTML = "<p>Menu load karva ma error aavi chhe.</p>";
+
+                menuContainer.innerHTML =
+                    "<p>Menu load karva ma error aavi chhe.</p>";
+
                 return;
             }
 
             menuItems = data || [];
+
             renderMenu(menuItems);
 
         }
 
 
-        // 3. RENDER MENU ITEMS ON PAGE
+        // 3. RENDER MENU ITEMS
+
         function renderMenu(items) {
 
             const menuContainer = document.getElementById("menu-list");
+
             menuContainer.innerHTML = "";
 
             if (items.length === 0) {
-                menuContainer.innerHTML = "<p>Atyare koi menu item available nathi.</p>";
+
+                menuContainer.innerHTML =
+                    "<p>Atyare koi menu item available nathi.</p>";
+
                 return;
             }
 
             const grouped = {};
+
             items.forEach(item => {
+
                 const cat = item.category || "Menu";
+
                 if (!grouped[cat]) {
                     grouped[cat] = [];
                 }
+
                 grouped[cat].push(item);
+
             });
+
 
             Object.keys(grouped).forEach(category => {
 
                 const heading = document.createElement("h2");
+
                 heading.textContent = category.toUpperCase();
+
                 menuContainer.appendChild(heading);
+
 
                 grouped[category].forEach(item => {
 
                     const itemDiv = document.createElement("div");
 
                     const title = document.createElement("p");
-                    title.textContent = `${item.name} - ₹${item.price}`;
+
+                    title.textContent =
+                        `${item.name} - ₹${item.price}`;
+
 
                     const btn = document.createElement("button");
+
                     btn.textContent = "Add to Cart";
-                    btn.addEventListener("click", () => addToCart(item.id, item.name, Number(item.price)));
+
+                    btn.addEventListener("click", () => {
+
+                        addToCart(
+                            item.id,
+                            item.name,
+                            Number(item.price)
+                        );
+
+                    });
+
 
                     itemDiv.appendChild(title);
+
                     itemDiv.appendChild(btn);
 
                     menuContainer.appendChild(itemDiv);
@@ -183,7 +220,7 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
         }
 
 
-        // CREATE 30 TABLES
+        // 4. CREATE 30 TABLES
 
         let tableDropdown = document.getElementById("tableNumber");
 
@@ -192,6 +229,7 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
             let option = document.createElement("option");
 
             option.value = i;
+
             option.textContent = "Table " + i;
 
             tableDropdown.appendChild(option);
@@ -199,7 +237,7 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
         }
 
 
-        // SELECT TABLE
+        // 5. SELECT TABLE
 
         tableDropdown.addEventListener("change", function() {
 
@@ -218,11 +256,11 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
         });
 
 
-        // ADD ITEM TO CART
+        // 6. ADD ITEM TO CART
 
         function addToCart(id, name, price) {
 
-            let item = cart.find(product => product.name === name);
+            let item = cart.find(product => product.id === id);
 
             if (item) {
 
@@ -231,10 +269,15 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
             } else {
 
                 cart.push({
+
                     id: id,
+
                     name: name,
+
                     price: price,
+
                     quantity: 1
+
                 });
 
             }
@@ -244,7 +287,7 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
         }
 
 
-        // UPDATE CART
+        // 7. UPDATE CART
 
         function updateCart() {
 
@@ -254,15 +297,18 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
 
             cartDiv.innerHTML = "";
 
+
             if (cart.length === 0) {
 
                 cartDiv.innerHTML = "<p>Your cart is empty</p>";
 
             }
 
+
             cart.forEach((item, index) => {
 
                 total += item.price * item.quantity;
+
 
                 cartDiv.innerHTML += `
 
@@ -276,7 +322,9 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
 
                         <button onclick="changeQty(${index}, 1)">+</button>
 
-                        <button onclick="removeItem(${index})">Remove</button>
+                        <button onclick="removeItem(${index})">
+                            Remove
+                        </button>
 
                     </div>
 
@@ -284,13 +332,14 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
 
             });
 
+
             document.getElementById("total").innerHTML =
                 "Total: ₹" + total;
 
         }
 
 
-        // CHANGE QUANTITY
+        // 8. CHANGE QUANTITY
 
         function changeQty(index, amount) {
 
@@ -307,7 +356,7 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
         }
 
 
-        // REMOVE ITEM
+        // 9. REMOVE ITEM
 
         function removeItem(index) {
 
@@ -318,79 +367,155 @@ mara index.html ma a code chhe je sudhara karvana hoi a tame edit kari apo <!DOC
         }
 
 
-        // CHECKOUT & SAVE ORDER TO SUPABASE
+        // 10. CHECKOUT & SAVE ORDER TO SUPABASE RPC
+
         async function checkout() {
 
             let table = document.getElementById("tableNumber").value;
 
+            let checkoutButton =
+                document.getElementById("checkoutButton");
+
+
+            // CHECK TABLE
+
             if (table === "") {
+
                 alert("Please Select Your Table!");
+
                 return;
+
             }
+
+
+            // CHECK CART
 
             if (cart.length === 0) {
+
                 alert("Your Cart is Empty!");
+
                 return;
+
             }
 
-            const totalAmount = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
 
-            const { data: orderData, error: orderError } = await supabaseClient
-                .from("orders")
-                .insert([
+            // PREVENT DOUBLE CLICK
+
+            checkoutButton.disabled = true;
+
+            checkoutButton.textContent = "Saving Order...";
+
+
+            try {
+
+                // SEND ITEM ID AND QUANTITY TO SUPABASE
+
+                const items = cart.map(item => ({
+
+                    id: item.id,
+
+                    quantity: item.quantity
+
+                }));
+
+
+                // CALL SUPABASE FUNCTION
+
+                const { data, error } = await supabaseClient.rpc(
+
+                    "create_restaurant_order",
+
                     {
-                        table_number: Number(table),
-                        total_amount: totalAmount,
-                        payment_status: "Pending",
-                        order_status: "Received"
+
+                        p_table_number: Number(table),
+
+                        p_items: items
+
                     }
-                ])
-                .select()
-                .single();
 
-            if (orderError) {
-                console.error("Order save error:", orderError);
-                alert("Order save karva ma error aavi chhe. Console check karo.");
-                return;
+                );
+
+
+                // CHECK ERROR
+
+                if (error) {
+
+                    console.error("Order Error:", error);
+
+                    alert(
+                        "Order save failed: " + error.message
+                    );
+
+                    return;
+
+                }
+
+
+                // ORDER SUCCESS MESSAGE
+
+                let orderDetails = "ORDER SAVED SUCCESSFULLY!\n\n";
+
+                orderDetails += "Order ID: " + data + "\n";
+
+                orderDetails += "Restaurant: Ember & Ivory\n";
+
+                orderDetails += "Table Number: " + table + "\n\n";
+
+                orderDetails += "Your Items:\n";
+
+
+                cart.forEach(item => {
+
+                    orderDetails +=
+                        item.name + " x " + item.quantity + "\n";
+
+                });
+
+
+                orderDetails +=
+                    "\nYour order status: Received";
+
+                orderDetails +=
+                    "\nPayment Status: Pending";
+
+
+                alert(orderDetails);
+
+
+                // CLEAR CART
+
+                cart = [];
+
+                updateCart();
+
+
+                // RESET TABLE
+
+                tableDropdown.value = "";
+
+                document.getElementById("selectedTable").innerText =
+                    "No Table Selected";
+
+
+            } catch (error) {
+
+                console.error("Unexpected Error:", error);
+
+                alert("Something went wrong. Please try again.");
+
+            } finally {
+
+                checkoutButton.disabled = false;
+
+                checkoutButton.textContent = "Checkout";
+
             }
-
-            const itemsToInsert = cart.map(item => ({
-                order_id: orderData.id,
-                item_name: item.name,
-                quantity: Number(item.quantity),
-                price: Number(item.price)
-            }));
-
-            const { error: itemsError } = await supabaseClient
-                .from("order_items")
-                .insert(itemsToInsert);
-
-            if (itemsError) {
-                console.error("Order items save error:", itemsError);
-                alert("Order items save karva ma error aavi chhe. Console check karo.");
-                return;
-            }
-
-            let orderDetails = "ORDER SAVED!\n\n";
-            orderDetails += "Order ID: " + orderData.id + "\n";
-            orderDetails += "Restaurant: Ember & Ivory\n";
-            orderDetails += "Table Number: " + table + "\n";
-            orderDetails += "Total: ₹" + totalAmount + "\n\n";
-            orderDetails += "Your Items:\n";
-
-            cart.forEach(item => {
-                orderDetails += item.name + " x " + item.quantity + "\n";
-            });
-
-            alert(orderDetails);
-
-            cart = [];
-            updateCart();
 
         }
 
 
-        // INITIAL LOAD
+        // 11. INITIAL LOAD
+
         loadMenu();
 
     </script>
