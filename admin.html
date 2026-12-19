@@ -31,10 +31,7 @@ header {
 
 h1 { color: #d49b54; }
 
-.container {
-    max-width: 1200px;
-    margin: 25px auto;
-}
+.container { max-width: 1200px; margin: 25px auto; }
 
 .login-box {
     max-width: 400px;
@@ -45,10 +42,7 @@ h1 { color: #d49b54; }
     border-radius: 12px;
 }
 
-.login-box h2 {
-    color: #d49b54;
-    text-align: center;
-}
+.login-box h2 { color: #d49b54; text-align: center; }
 
 input, select, button {
     width: 100%;
@@ -62,26 +56,12 @@ input, select, button {
 
 button { cursor: pointer; }
 
-button.primary {
-    background: #d49b54;
-    color: #12100e;
-    font-weight: bold;
-}
+button.primary { background: #d49b54; color: #12100e; font-weight: bold; }
 
-button:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-}
+button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-.controls {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-
-.controls select, .controls button {
-    width: auto;
-}
+.controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.controls select, .controls button { width: auto; }
 
 .banner {
     padding: 12px;
@@ -91,13 +71,8 @@ button:disabled {
     color: #d49b54;
     display: none;
 }
-
 .banner.show { display: block; }
-
-.banner.error {
-    color: #ff8585;
-    border: 1px solid #9e2a2b;
-}
+.banner.error { color: #ff8585; border: 1px solid #9e2a2b; }
 
 .orders-grid {
     display: grid;
@@ -120,16 +95,8 @@ button:disabled {
     padding-bottom: 12px;
 }
 
-.order-id {
-    color: #d49b54;
-    font-weight: bold;
-}
-
-.order-info {
-    color: #b6a899;
-    font-size: 14px;
-    margin-top: 8px;
-}
+.order-id { color: #d49b54; font-weight: bold; }
+.order-info { color: #b6a899; font-size: 14px; margin-top: 8px; }
 
 .status {
     background: #3a2712;
@@ -138,13 +105,10 @@ button:disabled {
     border-radius: 20px;
     font-size: 12px;
     height: fit-content;
+    text-transform: capitalize;
 }
 
-.items-list {
-    list-style: none;
-    padding: 0;
-}
-
+.items-list { list-style: none; padding: 0; }
 .items-list li {
     display: flex;
     justify-content: space-between;
@@ -155,17 +119,9 @@ button:disabled {
     border-radius: 5px;
 }
 
-.total {
-    color: #d49b54;
-    font-size: 20px;
-    font-weight: bold;
-}
+.total { color: #d49b54; font-size: 20px; font-weight: bold; }
 
-.order-footer {
-    border-top: 1px solid #3b3025;
-    padding-top: 12px;
-    margin-top: 12px;
-}
+.order-footer { border-top: 1px solid #3b3025; padding-top: 12px; margin-top: 12px; }
 
 .empty {
     text-align: center;
@@ -185,307 +141,22 @@ button:disabled {
 </head>
 
 <body>
-    <div id="loginSection" class="login-box">
-    <h2>EMBER & IVORY</h2>
-    <h3>Admin Login</h3>
 
-    <input type="email" id="email" placeholder="Admin Email">
-
-    <input type="password" id="password" placeholder="Admin Password">
-
-    <button class="primary" id="loginBtn">Login</button>
-
-    <div id="loginMessage" class="banner"></div>
-</div>
-
+<!-- LOGIN (ફક્ત એક જ વાર) -->
 <div id="loginSection" class="login-box">
     <h2>EMBER & IVORY</h2>
     <h3 style="text-align:center;">Admin Login</h3>
 
-    <input type="email" id="email" placeholder="Admin Email">
-    <input type="password" id="password" placeholder="Admin Password">
+    <input type="email" id="email" placeholder="Admin Email" autocomplete="username">
+    <input type="password" id="password" placeholder="Admin Password" autocomplete="current-password">
 
-    <button class="primary" id="loginBtn">Login</button>
+    <button class="primary" id="loginBtn" type="button">Login</button>
 
     <div id="loginMessage" class="banner"></div>
 </div>
 
+<!-- DASHBOARD -->
 <div id="dashboard">
 
 <header>
-    <div>
-        <h1>EMBER & IVORY</h1>
-        <p>Kitchen & Admin Dashboard</p>
-    </div>
-
-    <div class="controls">
-        <select id="statusFilter">
-            <option value="all">All Orders</option>
-            <option value="received">Received</option>
-            <option value="preparing">Preparing</option>
-            <option value="ready">Ready</option>
-            <option value="completed">Completed</option>
-        </select>
-
-        <button class="primary" id="refreshBtn">Refresh Orders</button>
-        <button id="logoutBtn">Logout</button>
-    </div>
-</header>
-
-<main class="container">
-    <div id="statusBanner" class="banner"></div>
-
-    <div id="ordersGrid" class="orders-grid">
-        <div class="empty">Loading Orders...</div>
-    </div>
-</main>
-
-</div>
-
-<script>
-
-const SUPABASE_URL = "https://uhgtbhhhamxrnrzbtgds.supabase.co";
-
-const SUPABASE_PUBLISHABLE_KEY =
-"sb_publishable_IIwZVd26HbEpYAmJu5ZwRw_yCvyUwtn";
-
-const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-);
-
-const loginSection = document.getElementById("loginSection");
-const dashboard = document.getElementById("dashboard");
-const loginBtn = document.getElementById("loginBtn");
-const logoutBtn = document.getElementById("logoutBtn");
-const loginMessage = document.getElementById("loginMessage");
-
-const ordersGrid = document.getElementById("ordersGrid");
-const statusFilter = document.getElementById("statusFilter");
-const refreshBtn = document.getElementById("refreshBtn");
-const statusBanner = document.getElementById("statusBanner");
-
-let allOrders = [];
-let refreshTimer = null;
-
-function showLoginMessage(message, error = false) {
-    loginMessage.textContent = message;
-    loginMessage.className =
-        error ? "banner show error" : "banner show";
-}
-
-function showMessage(message, error = false) {
-    statusBanner.textContent = message;
-    statusBanner.className =
-        error ? "banner show error" : "banner show";
-}
-
-function formatPrice(price) {
-    return "₹" + Number(price).toFixed(2);
-}
-
-function escapeHTML(value) {
-    return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-}
-
-function showDashboard() {
-    loginSection.style.display = "none";
-    dashboard.style.display = "block";
-
-    fetchOrders();
-
-    if (refreshTimer) clearInterval(refreshTimer);
-
-    refreshTimer = setInterval(fetchOrders, 15000);
-}
-
-function showLogin() {
-    dashboard.style.display = "none";
-    loginSection.style.display = "block";
-    allOrders = [];
-
-    if (refreshTimer) {
-        clearInterval(refreshTimer);
-        refreshTimer = null;
-    }
-}
-
-// ADMIN LOGIN
-
-loginBtn.addEventListener("click", async function() {
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-
-    if (!email || !password) {
-        showLoginMessage("Please enter email and password.", true);
-        return;
-    }
-
-    loginBtn.disabled = true;
-    loginBtn.textContent = "Logging in...";
-
-    try {
-
-        const { data, error } =
-            await supabaseClient.auth.signInWithPassword({
-                email: email,
-                password: password
-            });
-
-        if (error) throw error;
-
-        showLoginMessage("Login successful!");
-
-        showDashboard();
-
-    } catch (error) {
-
-        showLoginMessage(error.message, true);
-
-    } finally {
-
-        loginBtn.disabled = false;
-        loginBtn.textContent = "Login";
-
-    }
-
-});
-
-// LOGOUT
-
-logoutBtn.addEventListener("click", async function() {
-
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-        showMessage(error.message, true);
-        return;
-    }
-
-    showLogin();
-
-});
-
-// LOAD ORDERS
-
-async function fetchOrders() {
-
-    refreshBtn.disabled = true;
-    refreshBtn.textContent = "Loading...";
-
-    try {
-
-        const { data: orders, error } =
-            await supabaseClient
-                .from("orders")
-                .select("*")
-                .order("created_at", { ascending: false });
-
-        if (error) throw error;
-
-        const orderIds = (orders || []).map(order => order.id);
-        const itemsByOrder = new Map();
-
-        if (orderIds.length > 0) {
-
-            const { data: items, error: itemsError } =
-                await supabaseClient
-                    .from("order_items")
-                    .select("*")
-                    .in("order_id", orderIds);
-
-            if (itemsError) throw itemsError;
-
-            (items || []).forEach(item => {
-                const list = itemsByOrder.get(item.order_id) || [];
-                list.push(item);
-                itemsByOrder.set(item.order_id, list);
-            });
-
-        }
-
-        allOrders = (orders || []).map(order => ({
-            ...order,
-            items: itemsByOrder.get(order.id) || []
-        }));
-
-        renderOrders();
-
-        showMessage("Orders loaded. Total: " + allOrders.length);
-
-    } catch (error) {
-
-        console.error(error);
-        ordersGrid.innerHTML = "";
-        showMessage("Error: " + error.message, true);
-
-    } finally {
-
-        refreshBtn.disabled = false;
-        refreshBtn.textContent = "Refresh Orders";
-
-    }
-
-}
-
-// UPDATE STATUS
-
-async function updateOrderStatus(orderId, newStatus) {
-
-    try {
-
-        const { error } = await supabaseClient
-            .from("orders")
-            .update({ order_status: newStatus })
-            .eq("id", orderId);
-
-        if (error) throw error;
-
-        showMessage("Order #" + orderId + " updated.");
-
-        await fetchOrders();
-
-    } catch (error) {
-
-        showMessage("Update failed: " + error.message, true);
-
-    }
-
-}
-
-// DISPLAY ORDERS
-
-function renderOrders() {
-
-    const selectedStatus = statusFilter.value;
-
-    const filteredOrders =
-        selectedStatus === "all"
-        ? allOrders
-        : allOrders.filter(order =>
-            String(order.order_status || "").toLowerCase()
-            === selectedStatus
-        );
-
-    if (filteredOrders.length === 0) {
-        ordersGrid.innerHTML =
-            '<div class="empty">No Orders Found.</div>';
-        return;
-    }
-
-    ordersGrid.innerHTML = filteredOrders.map(order => {
-
-        const currentStatus =
-            String(order.order_status || "received").toLowerCase();
-
-        const itemsHTML = order.items.length > 0
-            ? order.items.map(item => `
-                <li>
-                    <span>
-                        ${escapeHTML
+    
