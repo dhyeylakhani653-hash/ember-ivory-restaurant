@@ -1,400 +1,75 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Ember & Ivory Hotel</title>
-
-    <link rel="stylesheet" href="style.css">
-
-    <!-- SUPABASE JS CLIENT -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-
-<body>
-
-    <!-- HOME PAGE -->
-
-    <header>
-        <h1>EMBER & IVORY</h1>
-        <h2>Welcome to Our Restaurant</h2>
-        <p>Experience Premium Dining</p>
-    </header>
-
-    <section>
-        <h3>Our Restaurant</h3>
-        <p>Enjoy delicious food with a premium dining experience.</p>
-
-        <h3>Our Services</h3>
-        <p>QR Code Ordering | Online Payment | Live Order Tracking</p>
-
-        <h3>Explore Our Menu</h3>
-        <p>Breakfast | Lunch | Dinner | Fast Food</p>
-
-        <button onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">
-            View Menu
-        </button>
-    </section>
-
-
-    <!-- FOOD MENU (DYNAMIC FROM SUPABASE) -->
-
-    <section id="menu">
-
-        <h1>OUR FOOD MENU</h1>
-
-        <div id="menu-list">
-            <p>Loading menu...</p>
-        </div>
-
-    </section>
-
-
-    <!-- TABLE SELECTION -->
-
-    <section id="table-selection">
-
-        <h2>🍽️ SELECT YOUR TABLE</h2>
-
-        <select id="tableNumber">
-
-            <option value="">-- Choose Table --</option>
-
-        </select>
-
-        <p id="selectedTable">No Table Selected</p>
-
-    </section>
-
-
-    <!-- SHOPPING CART -->
-
-    <section id="shopping-cart">
-
-        <h2>🛒 YOUR CART</h2>
-
-        <div id="cart">
-            <p>Your cart is empty</p>
-        </div>
-
-        <h3 id="total">Total: ₹0</h3>
-
-        <button onclick="checkout()">Checkout</button>
-
-    </section>
-
-
-    <!-- FOOTER -->
-
-    <footer>
-        <p>© 2026 Ember & Ivory Hotel</p>
-    </footer>
-
-
-    <!-- JAVASCRIPT -->
-
-    <script>
-
-        // 1. INITIALIZE SUPABASE
-        const SUPABASE_URL = "https://uhgtbhhhamxrnrzbtgds.supabase.co";
-        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IIwZVd26HbEpYAmJu5ZwRw_yCvyUwtn";
-
-        const supabaseClient = supabase.createClient(
-            SUPABASE_URL,
-            SUPABASE_PUBLISHABLE_KEY
-        );
-
-
-        let cart = [];
-        let menuItems = [];
-
-
-        // 2. LOAD MENU FROM SUPABASE
-        async function loadMenu() {
-
-            const menuContainer = document.getElementById("menu-list");
-
-            const { data, error } = await supabaseClient
-                .from("menu")
-                .select("*")
-                .eq("available", true)
-                .order("id", { ascending: true });
-
-            if (error) {
-                console.error("Error loading menu:", error);
-                menuContainer.innerHTML = "<p>Menu load karva ma error aavi chhe.</p>";
-                return;
-            }
-
-            menuItems = data || [];
-            renderMenu(menuItems);
-
-        }
-
-
-        // 3. RENDER MENU ITEMS ON PAGE
-        function renderMenu(items) {
-
-            const menuContainer = document.getElementById("menu-list");
-            menuContainer.innerHTML = "";
-
-            if (items.length === 0) {
-                menuContainer.innerHTML = "<p>Atyare koi menu item available nathi.</p>";
-                return;
-            }
-
-            const grouped = {};
-            items.forEach(item => {
-                const cat = item.category || "Menu";
-                if (!grouped[cat]) {
-                    grouped[cat] = [];
-                }
-                grouped[cat].push(item);
-            });
-
-            Object.keys(grouped).forEach(category => {
-
-                const heading = document.createElement("h2");
-                heading.textContent = category.toUpperCase();
-                menuContainer.appendChild(heading);
-
-                grouped[category].forEach(item => {
-
-                    const itemDiv = document.createElement("div");
-
-                    const title = document.createElement("p");
-                    title.textContent = `${item.name} - ₹${item.price}`;
-
-                    const btn = document.createElement("button");
-                    btn.textContent = "Add to Cart";
-                    btn.addEventListener("click", () => addToCart(item.id, item.name, Number(item.price)));
-
-                    itemDiv.appendChild(title);
-                    itemDiv.appendChild(btn);
-
-                    menuContainer.appendChild(itemDiv);
-
-                });
-
-            });
-
-        }
-
-
-        // CREATE 30 TABLES
-
-        let tableDropdown = document.getElementById("tableNumber");
-
-        for (let i = 1; i <= 30; i++) {
-
-            let option = document.createElement("option");
-
-            option.value = i;
-            option.textContent = "Table " + i;
-
-            tableDropdown.appendChild(option);
-
-        }
-
-
-        // SELECT TABLE
-
-        tableDropdown.addEventListener("change", function() {
-
-            if (this.value === "") {
-
-                document.getElementById("selectedTable").innerText =
-                    "No Table Selected";
-
-            } else {
-
-                document.getElementById("selectedTable").innerText =
-                    "Selected Table: " + this.value;
-
-            }
-
-        });
-
-
-        // ADD ITEM TO CART
-
-        function addToCart(id, name, price) {
-
-            let item = cart.find(product => product.name === name);
-
-            if (item) {
-
-                item.quantity++;
-
-            } else {
-
-                cart.push({
-                    id: id,
-                    name: name,
-                    price: price,
-                    quantity: 1
-                });
-
-            }
-
-            updateCart();
-
-        }
-
-
-        // UPDATE CART
-
-        function updateCart() {
-
-            let cartDiv = document.getElementById("cart");
-
-            let total = 0;
-
-            cartDiv.innerHTML = "";
-
-            if (cart.length === 0) {
-
-                cartDiv.innerHTML = "<p>Your cart is empty</p>";
-
-            }
-
-            cart.forEach((item, index) => {
-
-                total += item.price * item.quantity;
-
-                cartDiv.innerHTML += `
-
-                    <div>
-
-                        <p>${item.name} - ₹${item.price}</p>
-
-                        <button onclick="changeQty(${index}, -1)">-</button>
-
-                        ${item.quantity}
-
-                        <button onclick="changeQty(${index}, 1)">+</button>
-
-                        <button onclick="removeItem(${index})">Remove</button>
-
-                    </div>
-
-                `;
-
-            });
-
-            document.getElementById("total").innerHTML =
-                "Total: ₹" + total;
-
-        }
-
-
-        // CHANGE QUANTITY
-
-        function changeQty(index, amount) {
-
-            cart[index].quantity += amount;
-
-            if (cart[index].quantity <= 0) {
-
-                cart.splice(index, 1);
-
-            }
-
-            updateCart();
-
-        }
-
-
-        // REMOVE ITEM
-
-        function removeItem(index) {
-
-            cart.splice(index, 1);
-
-            updateCart();
-
-        }
-
-
-        // CHECKOUT & SAVE ORDER TO SUPABASE
-        async function checkout() {
-
-            let table = document.getElementById("tableNumber").value;
-
-            if (table === "") {
-                alert("Please Select Your Table!");
-                return;
-            }
-
-            if (cart.length === 0) {
-                alert("Your Cart is Empty!");
-                return;
-            }
-
-            const totalAmount = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
-
-            const { data: orderData, error: orderError } = await supabaseClient
-                .from("orders")
-                .insert([
-                    {
-                        table_number: Number(table),
-                        total_amount: totalAmount,
-                        payment_status: "Pending",
-                        order_status: "Received"
-                    }
-                ])
-                .select()
-                .single();
-
-            if (orderError) {
-                console.error("Order save error:", orderError);
-                alert("Order save karva ma error aavi chhe. Console check karo.");
-                return;
-            }
-
-            const itemsToInsert = cart.map(item => ({
-                order_id: orderData.id,
-                item_name: item.name,
-                quantity: Number(item.quantity),
-                price: Number(item.price)
-            }));
-
-            const { error: itemsError } = await supabaseClient
-                .from("order_items")
-                .insert(itemsToInsert);
-
-            if (itemsError) {
-                console.error("Order items save error:", itemsError);
-                alert("Order items save karva ma error aavi chhe. Console check karo.");
-                return;
-            }
-
-            let orderDetails = "ORDER SAVED!\n\n";
-            orderDetails += "Order ID: " + orderData.id + "\n";
-            orderDetails += "Restaurant: Ember & Ivory\n";
-            orderDetails += "Table Number: " + table + "\n";
-            orderDetails += "Total: ₹" + totalAmount + "\n\n";
-            orderDetails += "Your Items:\n";
-
-            cart.forEach(item => {
-                orderDetails += item.name + " x " + item.quantity + "\n";
-            });
-
-            alert(orderDetails);
-
-            cart = [];
-            updateCart();
-
-        }
-
-
-        // INITIAL LOAD
-        loadMenu();
-
-    </script>
-
-</body>
-
-</html>
+CREATE OR REPLACE FUNCTION public.create_restaurant_order(
+    p_table_number INTEGER,
+    p_items JSONB
+)
+RETURNS BIGINT
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+    v_order_id BIGINT;
+    v_total NUMERIC(10,2) := 0;
+    v_item JSONB;
+    v_menu_item RECORD;
+    v_qty INTEGER;
+BEGIN
+    IF p_table_number < 1 OR p_table_number > 30 THEN
+        RAISE EXCEPTION 'Invalid table number';
+    END IF;
+
+    IF jsonb_typeof(p_items) <> 'array'
+       OR jsonb_array_length(p_items) = 0 THEN
+        RAISE EXCEPTION 'Cart is empty';
+    END IF;
+
+    FOR v_item IN SELECT value FROM jsonb_array_elements(p_items)
+    LOOP
+        v_qty := (v_item->>'quantity')::INTEGER;
+
+        IF v_qty < 1 THEN
+            RAISE EXCEPTION 'Invalid quantity';
+        END IF;
+
+        SELECT id, name, price
+        INTO v_menu_item
+        FROM public.menu
+        WHERE id = (v_item->>'id')::BIGINT
+          AND available = TRUE;
+
+        IF NOT FOUND THEN
+            RAISE EXCEPTION 'Menu item unavailable';
+        END IF;
+
+        v_total := v_total + (v_menu_item.price * v_qty);
+    END LOOP;
+
+    INSERT INTO public.orders
+        (table_number, total_amount, payment_status, order_status)
+    VALUES
+        (p_table_number, v_total, 'Pending', 'Received')
+    RETURNING id INTO v_order_id;
+
+    FOR v_item IN SELECT value FROM jsonb_array_elements(p_items)
+    LOOP
+        v_qty := (v_item->>'quantity')::INTEGER;
+
+        SELECT id, name, price
+        INTO v_menu_item
+        FROM public.menu
+        WHERE id = (v_item->>'id')::BIGINT
+          AND available = TRUE;
+
+        INSERT INTO public.order_items
+            (order_id, item_name, quantity, price)
+        VALUES
+            (v_order_id, v_menu_item.name, v_qty, v_menu_item.price);
+    END LOOP;
+
+    RETURN v_order_id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.create_restaurant_order(INTEGER, JSONB) FROM PUBLIC;
+
+GRANT EXECUTE ON FUNCTION public.create_restaurant_order(INTEGER, JSONB) TO anon;
