@@ -1,394 +1,618 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ember &amp; Ivory — Kitchen &amp; Admin</title>
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    :root {
-      --bg: #12100e;
-      --card: #1c1815;
-      --card-border: #2f2822;
-      --text: #f5efe6;
-      --muted: #b6a899;
-      --accent: #d49b54;
-      --accent-dark: #9e6b2b;
-      --ok: #2e7d5b;
-      --warn: #b5651d;
-      --info: #2a6f97;
-      --danger: #9e2a2b;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    * {
-      box-sizing: border-box;
-    }
+    <title>Ember & Ivory - Admin Dashboard</title>
 
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 16px 24px;
-      background: #171411;
-      border-bottom: 1px solid var(--card-border);
-      position: sticky;
-      top: 0;
-      z-index: 10;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    select,
-    button {
-      font: inherit;
-      border-radius: 8px;
-      border: 1px solid var(--card-border);
-      padding: 8px 14px;
-      background: var(--card);
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    button.primary {
-      background: var(--accent);
-      color: #14100c;
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    button.primary:hover {
-      background: #e0aa67;
-    }
-
-    button:hover:not(.primary) {
-      border-color: var(--accent);
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 24px auto;
-      padding: 0 20px 40px;
-    }
-
-    .status-banner {
-      margin-bottom: 18px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      font-size: 0.9rem;
-      color: var(--muted);
-      display: none;
-    }
-
-    .status-banner.show {
-      display: block;
-    }
-
-    .status-banner.error {
-      border-color: var(--danger);
-      color: #ffb4b4;
-      background: #2b1414;
-    }
-
-    .orders-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 16px;
-    }
-
-    .order-card {
-      background: var(--card);
-      border: 1px solid var(--card-border);
-      border-radius: 12px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .order-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      border-bottom: 1px solid var(--card-border);
-      padding-bottom: 10px;
-    }
-
-    .order-id {
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .order-meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      text-transform: capitalize;
-      white-space: nowrap;
-    }
-
-    .badge.pending { background: #3a2712; color: #f5b971; }
-    .badge.preparing { background: #142f3d; color: #7cc6fe; }
-    .badge.ready { background: #123526; color: #7ce0b3; }
-    .badge.completed { background: #222629; color: #cbd5e1; }
-    .badge.cancelled { background: #3b1619; color: #f28482; }
-
-    .items-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .items-list li {
-      display: flex;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.92rem;
-      padding: 6px 8px;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .item-notes {
-      font-size: 0.8rem;
-      color: var(--accent);
-      margin-top: 2px;
-    }
-
-    .order-footer {
-      margin-top: auto;
-      padding-top: 10px;
-      border-top: 1px solid var(--card-border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .total-price {
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 48px 20px;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px dashed var(--card-border);
-      border-radius: 12px;
-    }
-  </style>
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <h1>EMBER &amp; IVORY — KITCHEN &amp; ADMIN</h1>
-      <p>Live Order Management Dashboard</p>
-    </div>
-
-    <div class="controls">
-      <label for="statusFilter" class="sr-only">Filter by status</label>
-      <select id="statusFilter">
-        <option value="all">All Orders</option>
-        <option value="pending">Pending</option>
-        <option value="preparing">Preparing</option>
-        <option value="ready">Ready</option>
-        <option value="completed">Completed</option>
-        <option value="cancelled">Cancelled</option>
-      </select>
-
-      <button id="refreshBtn" class="primary" type="button">🔄 Refresh Orders</button>
-    </div>
-  </header>
-
-  <main class="container">
-    <div id="statusBanner" class="status-banner" role="status"></div>
-    <div id="ordersGrid" class="orders-grid"></div>
-  </main>
-
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    // Replace these two values with your own Supabase project credentials
-    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-    const ordersGrid = document.getElementById("ordersGrid");
-    const statusFilter = document.getElementById("statusFilter");
-    const refreshBtn = document.getElementById("refreshBtn");
-    const statusBanner = document.getElementById("statusBanner");
-
-    let allOrders = [];
-
-    function showBanner(message, isError = false) {
-      statusBanner.textContent = message;
-      statusBanner.className = isError ? "status-banner show error" : "status-banner show";
-    }
-
-    function hideBanner() {
-      statusBanner.className = "status-banner";
-      statusBanner.textContent = "";
-    }
-
-    function formatCurrency(amount) {
-      const num = Number(amount);
-      if (Number.isNaN(num)) return "";
-      return `₹${num.toFixed(2)}`;
-    }
-
-    function formatTime(isoString) {
-      if (!isoString) return "";
-      const date = new Date(isoString);
-      if (Number.isNaN(date.getTime())) return "";
-      return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    }
-
-    function escapeHtml(value) {
-      return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#39;");
-    }
-
-    async function fetchOrders() {
-      if (SUPABASE_URL.includes("YOUR_PROJECT_REF") || SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")) {
-        showBanner("Please set SUPABASE_URL and SUPABASE_ANON_KEY inside admin.html before loading orders.", true);
-        return;
-      }
-
-      refreshBtn.disabled = true;
-      refreshBtn.textContent = "⏳ Loading...";
-      hideBanner();
-
-      try {
-        const { data: orders, error: ordersError } = await supabase
-          .from("orders")
-          .select("*")
-          .order("created_at", { ascending: false });
-
-        if (ordersError) throw ordersError;
-
-        const orderIds = (orders || []).map((o) => o.id);
-        let itemsByOrderId = new Map();
-
-        if (orderIds.length > 0) {
-          const { data: items, error: itemsError } = await supabase
-            .from("order_items")
-            .select("*")
-            .in("order_id", orderIds);
-
-          if (itemsError) throw itemsError;
-
-          for (const item of items || []) {
-            const list = itemsByOrderId.get(item.order_id) || [];
-            list.push(item);
-            itemsByOrderId.set(item.order_id, list);
-          }
+    <style>
+        * {
+            box-sizing: border-box;
         }
 
-        allOrders = (orders || []).map((order) => ({
-          ...order,
-          items: itemsByOrderId.get(order.id) || []
-        }));
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #12100e;
+            color: #f5efe6;
+            font-family: Arial, sans-serif;
+        }
 
-        renderOrders();
-        showBanner(`Last synced at ${new Date().toLocaleTimeString()}`);
-      } catch (err) {
-        console.error(err);
-        showBanner(`Failed to load orders: ${err.message \vert{}\vert{} err}`, true); } finally { refreshBtn.disabled = false; refreshBtn.textContent = "🔄 Refresh Orders"; } }  async function updateOrderStatus(orderId, newStatus) { try { const { error } = await supabase .from("orders") .update({ status: newStatus }) .eq("id", orderId);  if (error) throw error;  allOrders = allOrders.map((order) => order.id === orderId ? { ...order, status: newStatus } : order ); renderOrders(); showBanner(`Order #${String(orderId).slice(0, 8)} updated to "${newStatus}".`);
-      } catch (err) {
-        console.error(err);
-        showBanner(`Could not update order status: ${err.message || err}`, true);
-      }
-    }
+        header {
+            background: #1c1815;
+            padding: 20px;
+            border-bottom: 2px solid #d49b54;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
 
-    function renderOrders() {
-      const selectedStatus = statusFilter.value;
-      const filtered =
-        selectedStatus === "all"
-          ? allOrders
-          : allOrders.filter((o) => String(o.status || "").toLowerCase() === selectedStatus);
+        h1 {
+            color: #d49b54;
+            margin: 0;
+            font-size: 24px;
+        }
 
-      if (filtered.length === 0) {
-        ordersGrid.innerHTML = `<div class="empty-state">No orders found for this filter.</div>`;
-        return;
-      }
+        .container {
+            max-width: 1200px;
+            margin: 25px auto;
+        }
 
-      ordersGrid.innerHTML = filtered
-        .map((order) => {
-          const currentStatus = String(order.status || "pending").toLowerCase();
-          const tableText = order.table_number ? `Table ${escapeHtml(order.table_number)}` : "Takeaway / Dine-in";
-          const timeText = formatTime(order.created_at);
-          const totalText = order.total_amount != null ? formatCurrency(order.total_amount) : "";
+        .controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
 
-          const itemsHtml =
-            order.items.length > 0
-              ? order.items
-                  .map((item) => {
-                    const qty = item.quantity ?? 1;
-                    const name = escapeHtml(item.item_name || item.name || "Item");
-                    const notes = item.notes ? `<div class="item-notes">Note: ${escapeHtml(item.notes)}</div>` : "";
-                    const price = item.price != null ? formatCurrency(Number(item.price) * Number(qty)) : "";
-                    return `
-                      <li>
-                        <div>
-                          <span><strong>${escapeHtml(qty)}×</strong> ${name}</span>${notes}
+        select, button {
+            padding: 10px 15px;
+            border-radius: 7px;
+            border: 1px solid #d49b54;
+            background: #1c1815;
+            color: white;
+            cursor: pointer;
+        }
+
+        button.primary {
+            background: #d49b54;
+            color: #12100e;
+            font-weight: bold;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .banner {
+            padding: 12px;
+            margin-bottom: 20px;
+            border-radius: 7px;
+            background: #1c1815;
+            color: #d49b54;
+            display: none;
+        }
+
+        .banner.show {
+            display: block;
+        }
+
+        .banner.error {
+            color: #ff8585;
+            border: 1px solid #9e2a2b;
+        }
+
+        .orders-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .order-card {
+            background: #1c1815;
+            border: 1px solid #3b3025;
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid #3b3025;
+            padding-bottom: 12px;
+        }
+
+        .order-id {
+            color: #d49b54;
+            font-weight: bold;
+        }
+
+        .order-info {
+            color: #b6a899;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .status {
+            background: #3a2712;
+            color: #f5b971;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            height: fit-content;
+        }
+
+        .items-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .items-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px;
+            background: #25201b;
+            margin-bottom: 7px;
+            border-radius: 5px;
+        }
+
+        .total {
+            color: #d49b54;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        .order-footer {
+            border-top: 1px solid #3b3025;
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        .status-control {
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #b6a899;
+            background: #1c1815;
+            border-radius: 10px;
+        }
+
+        @media(max-width: 600px) {
+            header {
+                align-items: flex-start;
+            }
+
+            .orders-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <div>
+            <h1>EMBER & IVORY</h1>
+            <p>Kitchen & Admin Dashboard</p>
+        </div>
+
+        <div class="controls">
+
+            <select id="statusFilter">
+                <option value="all">All Orders</option>
+                <option value="received">Received</option>
+                <option value="preparing">Preparing</option>
+                <option value="ready">Ready</option>
+                <option value="completed">Completed</option>
+            </select>
+
+            <button class="primary" id="refreshBtn">
+                Refresh Orders
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <main class="container">
+
+        <div id="statusBanner" class="banner"></div>
+
+        <div id="ordersGrid" class="orders-grid">
+
+            <div class="empty">Loading Orders...</div>
+
+        </div>
+
+    </main>
+
+
+    <script>
+
+        // SUPABASE CONNECTION
+
+        const SUPABASE_URL =
+            "https://uhgtbhhhamxrnrzbtgds.supabase.co";
+
+        const SUPABASE_PUBLISHABLE_KEY =
+            "sb_publishable_IIwZVd26HbEpYAmJu5ZwRw_yCvyUwtn";
+
+        const supabaseClient = supabase.createClient(
+            SUPABASE_URL,
+            SUPABASE_PUBLISHABLE_KEY
+        );
+
+
+        const ordersGrid =
+            document.getElementById("ordersGrid");
+
+        const statusFilter =
+            document.getElementById("statusFilter");
+
+        const refreshBtn =
+            document.getElementById("refreshBtn");
+
+        const statusBanner =
+            document.getElementById("statusBanner");
+
+
+        let allOrders = [];
+
+
+        // SHOW MESSAGE
+
+        function showMessage(message, error = false) {
+
+            statusBanner.textContent = message;
+
+            statusBanner.className =
+                error ? "banner show error" : "banner show";
+
+        }
+
+
+        // FORMAT PRICE
+
+        function formatPrice(price) {
+
+            return "₹" + Number(price).toFixed(2);
+
+        }
+
+
+        // LOAD ORDERS
+
+        async function fetchOrders() {
+
+            refreshBtn.disabled = true;
+
+            refreshBtn.textContent = "Loading...";
+
+            try {
+
+                const { data: orders, error } =
+                    await supabaseClient
+                        .from("orders")
+                        .select("*")
+                        .order("created_at", {
+                            ascending: false
+                        });
+
+                if (error) throw error;
+
+
+                const orderIds =
+                    (orders || []).map(order => order.id);
+
+                let itemsByOrder = new Map();
+
+
+                // LOAD ORDER ITEMS
+
+                if (orderIds.length > 0) {
+
+                    const { data: items, error: itemsError } =
+                        await supabaseClient
+                            .from("order_items")
+                            .select("*")
+                            .in("order_id", orderIds);
+
+                    if (itemsError) throw itemsError;
+
+
+                    (items || []).forEach(item => {
+
+                        const list =
+                            itemsByOrder.get(item.order_id) || [];
+
+                        list.push(item);
+
+                        itemsByOrder.set(item.order_id, list);
+
+                    });
+
+                }
+
+
+                allOrders = (orders || []).map(order => ({
+
+                    ...order,
+
+                    items: itemsByOrder.get(order.id) || []
+
+                }));
+
+
+                renderOrders();
+
+                showMessage(
+                    "Orders loaded successfully. Total Orders: " +
+                    allOrders.length
+                );
+
+
+            } catch (error) {
+
+                console.error("Fetch Error:", error);
+
+                ordersGrid.innerHTML = "";
+
+                showMessage(
+                    "Error loading orders: " + error.message,
+                    true
+                );
+
+            } finally {
+
+                refreshBtn.disabled = false;
+
+                refreshBtn.textContent = "Refresh Orders";
+
+            }
+
+        }
+
+
+        // UPDATE ORDER STATUS
+
+        async function updateOrderStatus(orderId, newStatus) {
+
+            try {
+
+                const { error } = await supabaseClient
+                    .from("orders")
+                    .update({
+                        order_status: newStatus
+                    })
+                    .eq("id", orderId);
+
+                if (error) throw error;
+
+
+                showMessage(
+                    "Order #" + orderId +
+                    " status updated to " + newStatus
+                );
+
+                await fetchOrders();
+
+
+            } catch (error) {
+
+                console.error(error);
+
+                showMessage(
+                    "Status update failed: " + error.message,
+                    true
+                );
+
+            }
+
+        }
+
+
+        // DISPLAY ORDERS
+
+        function renderOrders() {
+
+            const selectedStatus =
+                statusFilter.value;
+
+
+            const filteredOrders =
+                selectedStatus === "all"
+                    ? allOrders
+                    : allOrders.filter(order =>
+                        String(order.order_status || "")
+                            .toLowerCase() === selectedStatus
+                    );
+
+
+            if (filteredOrders.length === 0) {
+
+                ordersGrid.innerHTML = `
+                    <div class="empty">
+                        No Orders Found.
+                    </div>
+                `;
+
+                return;
+
+            }
+
+
+            ordersGrid.innerHTML = filteredOrders.map(order => {
+
+                const currentStatus =
+                    String(order.order_status || "received")
+                        .toLowerCase();
+
+
+                const itemsHTML =
+                    order.items.length > 0
+
+                        ? order.items.map(item => `
+
+                            <li>
+
+                                <span>
+                                    ${escapeHTML(item.item_name)}
+                                    × ${Number(item.quantity)}
+                                </span>
+
+                                <span>
+                                    ${formatPrice(
+                                        Number(item.price) *
+                                        Number(item.quantity)
+                                    )}
+                                </span>
+
+                            </li>
+
+                        `).join("")
+
+                        : "<li>No items found</li>";
+
+
+                const time =
+                    order.created_at
+                        ? new Date(order.created_at)
+                            .toLocaleString()
+                        : "Not Available";
+
+
+                return `
+
+                    <div class="order-card">
+
+                        <div class="order-top">
+
+                            <div>
+
+                                <div class="order-id">
+                                    Order #${escapeHTML(order.id)}
+                                </div>
+
+                                <div class="order-info">
+                                    Table ${escapeHTML(order.table_number)}
+                                </div>
+
+                                <div class="order-info">
+                                    ${escapeHTML(time)}
+                                </div>
+
+                            </div>
+
+                            <span class="status">
+                                ${escapeHTML(order.order_status)}
+                            </span>
+
                         </div>
-                        <span>${escapeHtml(price)}</span>
-                      </li>
-                    `;
-                  })
-                  .join("")
-              : `<li><span>No line items recorded</span><span></span></li>`;
 
-          const statuses = ["pending", "preparing", "ready", "completed", "cancelled"];
-          const optionsHtml = statuses
-            .map(
-              (st) =>
-                `<option value="${st}" ${currentStatus === st ? "selected" : ""}>${
-                  st.charAt(0).toUpperCase() + st.slice
+
+                        <h3>Food Items</h3>
+
+                        <ul class="items-list">
+                            ${itemsHTML}
+                        </ul>
+
+
+                        <p>
+                            Payment Status:
+                            <strong>
+                                ${escapeHTML(order.payment_status)}
+                            </strong>
+                        </p>
+
+
+                        <div class="order-footer">
+
+                            <p class="total">
+                                Total: ${formatPrice(order.total_amount)}
+                            </p>
+
+                            <label>Update Order Status:</label>
+
+                            <select
+                                class="status-control"
+                                onchange="updateOrderStatus(
+                                    ${Number(order.id)},
+                                    this.value
+                                )"
+                            >
+
+                                <option value="received"
+                                    ${currentStatus === "received" ? "selected" : ""}>
+                                    Received
+                                </option>
+
+                                <option value="preparing"
+                                    ${currentStatus === "preparing" ? "selected" : ""}>
+                                    Preparing
+                                </option>
+
+                                <option value="ready"
+                                    ${currentStatus === "ready" ? "selected" : ""}>
+                                    Ready
+                                </option>
+
+                                <option value="completed"
+                                    ${currentStatus === "completed" ? "selected" : ""}>
+                                    Completed
+                                </option>
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                `;
+
+            }).join("");
+
+        }
+
+
+        // SAFE HTML TEXT
+
+        function escapeHTML(value) {
+
+            return String(value ?? "")
+                .replaceAll("&", "&amp;")
+                .replaceAll("<", "&lt;")
+                .replaceAll(">", "&gt;")
+                .replaceAll('"', "&quot;")
+                .replaceAll("'", "&#39;");
+
+        }
+
+
+        // FILTER
+
+        statusFilter.addEventListener(
+            "change",
+            renderOrders
+        );
+
+
+        // REFRESH
+
+        refreshBtn.addEventListener(
+            "click",
+            fetchOrders
+        );
+
+
+        // INITIAL LOAD
+
+        fetchOrders();
+
+
+        // AUTO REFRESH EVERY 15 SECONDS
+
+        setInterval(fetchOrders, 15000);
+
+    </script>
+
+</body>
+
+</html>
+```
