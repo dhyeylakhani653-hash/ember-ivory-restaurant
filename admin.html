@@ -1,279 +1,394 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin / Kitchen Dashboard - Ember & Ivory</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ember &amp; Ivory — Kitchen &amp; Admin</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    :root {
+      --bg: #12100e;
+      --card: #1c1815;
+      --card-border: #2f2822;
+      --text: #f5efe6;
+      --muted: #b6a899;
+      --accent: #d49b54;
+      --accent-dark: #9e6b2b;
+      --ok: #2e7d5b;
+      --warn: #b5651d;
+      --info: #2a6f97;
+      --danger: #9e2a2b;
+    }
 
-    <!-- SUPABASE JS CLIENT -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    * {
+      box-sizing: border-box;
+    }
 
-    <style>
-        body {
-            background-color: #0d0d0d;
-            color: #f5f5f5;
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 20px;
-        }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
 
-        header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid #d4af37;
-            padding-bottom: 15px;
-            margin-bottom: 25px;
-            gap: 10px;
-        }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 24px;
+      background: #171411;
+      border-bottom: 1px solid var(--card-border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
 
-        h1 {
-            color: #d4af37;
-            margin: 0;
-            font-size: 26px;
-        }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
 
-        .controls {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
 
-        select, button {
-            background-color: #1a1a1a;
-            color: #f5f5f5;
-            border: 1px solid #d4af37;
-            padding: 8px 14px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 14px;
-        }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
 
-        button:hover {
-            background-color: #d4af37;
-            color: #0d0d0d;
-            font-weight: bold;
-        }
+    select,
+    button {
+      font: inherit;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      padding: 8px 14px;
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+    }
 
-        #orders-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 18px;
-        }
+    button.primary {
+      background: var(--accent);
+      color: #14100c;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
 
-        .order-card {
-            background-color: #161616;
-            border: 1px solid #333;
-            border-left: 5px solid #d4af37;
-            border-radius: 8px;
-            padding: 16px;
-        }
+    button.primary:hover {
+      background: #e0aa67;
+    }
 
-        .order-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-        }
+    button:hover:not(.primary) {
+      border-color: var(--accent);
+    }
 
-        .order-id {
-            color: #d4af37;
-            font-weight: bold;
-            font-size: 18px;
-        }
+    .container {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px 40px;
+    }
 
-        .status-badge {
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
-            background-color: #262626;
-            color: #d4af37;
-            border: 1px solid #d4af37;
-        }
+    .status-banner {
+      margin-bottom: 18px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: none;
+    }
 
-        .items-list {
-            background-color: #101010;
-            padding: 10px;
-            border-radius: 6px;
-            margin: 12px 0;
-        }
+    .status-banner.show {
+      display: block;
+    }
 
-        .items-list ul {
-            margin: 6px 0 0 0;
-            padding-left: 18px;
-        }
+    .status-banner.error {
+      border-color: var(--danger);
+      color: #ffb4b4;
+      background: #2b1414;
+    }
 
-        .status-row {
-            margin-top: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-        }
+    .orders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
 
-        .empty-msg {
-            color: #bbbbbb;
-            font-size: 16px;
-        }
-    </style>
+    .order-card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid var(--card-border);
+      padding-bottom: 10px;
+    }
+
+    .order-id {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .order-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      white-space: nowrap;
+    }
+
+    .badge.pending { background: #3a2712; color: #f5b971; }
+    .badge.preparing { background: #142f3d; color: #7cc6fe; }
+    .badge.ready { background: #123526; color: #7ce0b3; }
+    .badge.completed { background: #222629; color: #cbd5e1; }
+    .badge.cancelled { background: #3b1619; color: #f28482; }
+
+    .items-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .items-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.92rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .item-notes {
+      font-size: 0.8rem;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .order-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .total-price {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--card-border);
+      border-radius: 12px;
+    }
+  </style>
 </head>
-
 <body>
-
-    <header>
-        <div>
-            <h1>EMBER & IVORY — KITCHEN & ADMIN</h1>
-            <small style="color: #cccccc;">Live Orders & Status Management</small>
-        </div>
-
-        <div class="controls">
-            <select id="statusFilter" onchange="loadOrders()">
-                <option value="ALL">All Statuses</option>
-                <option value="Received">Received</option>
-                <option value="Preparing">Preparing</option>
-                <option value="Ready">Ready</option>
-                <option value="Completed">Completed</option>
-            </select>
-
-            <button onclick="loadOrders()">🔄 Refresh Orders</button>
-        </div>
-    </header>
-
-    <div id="orders-container">
-        <p class="empty-msg">Loading orders...</p>
+  <header class="topbar">
+    <div class="brand">
+      <h1>EMBER &amp; IVORY — KITCHEN &amp; ADMIN</h1>
+      <p>Live Order Management Dashboard</p>
     </div>
 
-    <script>
-        const SUPABASE_URL = "https://uhgtbhhhamxrnrzbtgds.supabase.co";
-        const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_IIwZVd26HbEpYAmJu5ZwRw_yCvyUwtn";
+    <div class="controls">
+      <label for="statusFilter" class="sr-only">Filter by status</label>
+      <select id="statusFilter">
+        <option value="all">All Orders</option>
+        <option value="pending">Pending</option>
+        <option value="preparing">Preparing</option>
+        <option value="ready">Ready</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
 
-        const supabaseClient = supabase.createClient(
-            SUPABASE_URL,
-            SUPABASE_PUBLISHABLE_KEY
-        );
+      <button id="refreshBtn" class="primary" type="button">🔄 Refresh Orders</button>
+    </div>
+  </header>
 
-        const STATUS_OPTIONS = ["Received", "Preparing", "Ready", "Completed"];
+  <main class="container">
+    <div id="statusBanner" class="status-banner" role="status"></div>
+    <div id="ordersGrid" class="orders-grid"></div>
+  </main>
 
-        async function loadOrders() {
-            const container = document.getElementById("orders-container");
-            const filterValue = document.getElementById("statusFilter").value;
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-            container.innerHTML = '<p class="empty-msg">Loading orders...</p>';
+    // Replace these two values with your own Supabase project credentials
+    const SUPABASE_URL = "https://YOUR_PROJECT_REF.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
 
-            let query = supabaseClient
-                .from("orders")
-                .select("*")
-                .order("id", { ascending: false });
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-            if (filterValue !== "ALL") {
-                query = query.eq("order_status", filterValue);
-            }
+    const ordersGrid = document.getElementById("ordersGrid");
+    const statusFilter = document.getElementById("statusFilter");
+    const refreshBtn = document.getElementById("refreshBtn");
+    const statusBanner = document.getElementById("statusBanner");
 
-            const { data: orders, error: ordersError } = await query;
+    let allOrders = [];
 
-            if (ordersError) {
-                console.error("Error loading orders:", ordersError);
-                container.innerHTML = '<p class="empty-msg">Orders load karva ma error aavi chhe. Console check karo.</p>';
-                return;
-            }
+    function showBanner(message, isError = false) {
+      statusBanner.textContent = message;
+      statusBanner.className = isError ? "status-banner show error" : "status-banner show";
+    }
 
-            if (!orders || orders.length === 0) {
-                container.innerHTML = '<p class="empty-msg">Koi order madya nathi.</p>';
-                return;
-            }
+    function hideBanner() {
+      statusBanner.className = "status-banner";
+      statusBanner.textContent = "";
+    }
 
-            const orderIds = orders.map(o => o.id);
+    function formatCurrency(amount) {
+      const num = Number(amount);
+      if (Number.isNaN(num)) return "";
+      return `₹${num.toFixed(2)}`;
+    }
 
-            const { data: orderItems, error: itemsError } = await supabaseClient
-                .from("order_items")
-                .select("*")
-                .in("order_id", orderIds);
+    function formatTime(isoString) {
+      if (!isoString) return "";
+      const date = new Date(isoString);
+      if (Number.isNaN(date.getTime())) return "";
+      return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
 
-            if (itemsError) {
-                console.error("Error loading order items:", itemsError);
-                container.innerHTML = '<p class="empty-msg">Order items load karva ma error aavi chhe. Console check karo.</p>';
-                return;
-            }
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    }
 
-            const itemsByOrder = {};
-            (orderItems || []).forEach(item => {
-                if (!itemsByOrder[item.order_id]) {
-                    itemsByOrder[item.order_id] = [];
-                }
-                itemsByOrder[item.order_id].push(item);
-            });
+    async function fetchOrders() {
+      if (SUPABASE_URL.includes("YOUR_PROJECT_REF") || SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY")) {
+        showBanner("Please set SUPABASE_URL and SUPABASE_ANON_KEY inside admin.html before loading orders.", true);
+        return;
+      }
 
-            renderOrders(orders, itemsByOrder);
+      refreshBtn.disabled = true;
+      refreshBtn.textContent = "⏳ Loading...";
+      hideBanner();
+
+      try {
+        const { data: orders, error: ordersError } = await supabase
+          .from("orders")
+          .select("*")
+          .order("created_at", { ascending: false });
+
+        if (ordersError) throw ordersError;
+
+        const orderIds = (orders || []).map((o) => o.id);
+        let itemsByOrderId = new Map();
+
+        if (orderIds.length > 0) {
+          const { data: items, error: itemsError } = await supabase
+            .from("order_items")
+            .select("*")
+            .in("order_id", orderIds);
+
+          if (itemsError) throw itemsError;
+
+          for (const item of items || []) {
+            const list = itemsByOrderId.get(item.order_id) || [];
+            list.push(item);
+            itemsByOrderId.set(item.order_id, list);
+          }
         }
 
-        function renderOrders(orders, itemsByOrder) {
-            const container = document.getElementById("orders-container");
-            container.innerHTML = "";
+        allOrders = (orders || []).map((order) => ({
+          ...order,
+          items: itemsByOrderId.get(order.id) || []
+        }));
 
-            orders.forEach(order => {
-                const card = document.createElement("div");
-                card.className = "order-card";
+        renderOrders();
+        showBanner(`Last synced at ${new Date().toLocaleTimeString()}`);
+      } catch (err) {
+        console.error(err);
+        showBanner(`Failed to load orders: ${err.message \vert{}\vert{} err}`, true); } finally { refreshBtn.disabled = false; refreshBtn.textContent = "🔄 Refresh Orders"; } }  async function updateOrderStatus(orderId, newStatus) { try { const { error } = await supabase .from("orders") .update({ status: newStatus }) .eq("id", orderId);  if (error) throw error;  allOrders = allOrders.map((order) => order.id === orderId ? { ...order, status: newStatus } : order ); renderOrders(); showBanner(`Order #${String(orderId).slice(0, 8)} updated to "${newStatus}".`);
+      } catch (err) {
+        console.error(err);
+        showBanner(`Could not update order status: ${err.message || err}`, true);
+      }
+    }
 
-                const currentStatus = order.order_status || "Received";
-                const items = itemsByOrder[order.id] || [];
+    function renderOrders() {
+      const selectedStatus = statusFilter.value;
+      const filtered =
+        selectedStatus === "all"
+          ? allOrders
+          : allOrders.filter((o) => String(o.status || "").toLowerCase() === selectedStatus);
 
-                const optionsHtml = STATUS_OPTIONS.map(st => {
-                    const selected = st === currentStatus ? "selected" : "";
-                    return `<option value="${st}" ${selected}>${st}</option>`;
-                }).join("");
+      if (filtered.length === 0) {
+        ordersGrid.innerHTML = `<div class="empty-state">No orders found for this filter.</div>`;
+        return;
+      }
 
-                const itemsHtml = items.length > 0
-                    ? `<ul>${items.map(i => `<li>${i.item_name} × ${i.quantity} (₹${i.price})</li>`).join("")}</ul>`
-                    : `<p style="margin:6px 0 0 0; color:#999;">No items found</p>`;
+      ordersGrid.innerHTML = filtered
+        .map((order) => {
+          const currentStatus = String(order.status || "pending").toLowerCase();
+          const tableText = order.table_number ? `Table ${escapeHtml(order.table_number)}` : "Takeaway / Dine-in";
+          const timeText = formatTime(order.created_at);
+          const totalText = order.total_amount != null ? formatCurrency(order.total_amount) : "";
 
-                card.innerHTML = `
-                    <div class="order-header">
-                        <span class="order-id">Order #${order.id}</span>
-                        <span class="status-badge">${currentStatus}</span>
-                    </div>
-                    <div><strong>Table:</strong> ${order.table_number}</div>
-                    <div><strong>Total:</strong> ₹${order.total_amount}</div>
-                    <div><strong>Payment:</strong> ${order.payment_status || "Pending"}</div>
+          const itemsHtml =
+            order.items.length > 0
+              ? order.items
+                  .map((item) => {
+                    const qty = item.quantity ?? 1;
+                    const name = escapeHtml(item.item_name || item.name || "Item");
+                    const notes = item.notes ? `<div class="item-notes">Note: ${escapeHtml(item.notes)}</div>` : "";
+                    const price = item.price != null ? formatCurrency(Number(item.price) * Number(qty)) : "";
+                    return `
+                      <li>
+                        <div>
+                          <span><strong>${escapeHtml(qty)}×</strong> ${name}</span>${notes}
+                        </div>
+                        <span>${escapeHtml(price)}</span>
+                      </li>
+                    `;
+                  })
+                  .join("")
+              : `<li><span>No line items recorded</span><span></span></li>`;
 
-                    <div class="items-list">
-                        <strong>Items:</strong>
-                        ${itemsHtml}
-                    </div>
-
-                    <div class="status-row">
-                        <label for="status-${order.id}"><strong>Status:</strong></label>
-                        <select id="status-${order.id}" onchange="updateOrderStatus(${order.id}, this.value)">
-                            ${optionsHtml}
-                        </select>
-                    </div>
-                `;
-
-                container.appendChild(card);
-            });
-        }
-
-        async function updateOrderStatus(orderId, newStatus) {
-            const { error } = await supabaseClient
-                .from("orders")
-                .update({ order_status: newStatus })
-                .eq("id", orderId);
-
-            if (error) {
-                console.error("Status update error:", error);
-                alert("Status update karva ma error aavi chhe. Console check karo.");
-                loadOrders();
-                return;
-            }
-
-            loadOrders();
-        }
-
-        loadOrders();
-    </script>
-
-</body>
-
-</html>
+          const statuses = ["pending", "preparing", "ready", "completed", "cancelled"];
+          const optionsHtml = statuses
+            .map(
+              (st) =>
+                `<option value="${st}" ${currentStatus === st ? "selected" : ""}>${
+                  st.charAt(0).toUpperCase() + st.slice
